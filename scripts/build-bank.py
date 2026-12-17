@@ -80,6 +80,8 @@ alternatives = {
 
 bank = []
 provenance=json.loads(Path("data/provenance.json").read_text(encoding="utf8"))
+folder_sources=json.loads(Path("data/folder-sources.json").read_text(encoding="utf8"))
+docx_sources=json.loads(Path("data/folder-docx-sources.json").read_text(encoding="utf8"))
 explanations={}
 for line in Path("data/explanations.txt").read_text(encoding="utf8").splitlines():
  if not line.strip() or line.startswith("#"):
@@ -99,12 +101,19 @@ for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
  if len(wrong)!=3 or len(set(wrong+[answer]))!=4 or not all(wrong):
   raise ValueError(f"{ref}: invalid alternatives for {answer}: {wrong}")
  id=ref.replace("개념서 ","")
- bank.append(dict(id=id,source=ref,sources=provenance[id],topic=topic,
+ sources=list(provenance.get(id,[ref] if ref.startswith("추가자료 ") else []))
+ if not sources:
+  raise ValueError(f"Missing provenance: {ref}")
+ sources.extend("추가자료 "+file for file,ids in folder_sources.items() if id in ids)
+ sources.extend(f"추가자료 {file} 문항 {n}" for file,ids in docx_sources.items() for n,qid in enumerate(ids,1) if qid==id)
+ bank.append(dict(id=id,source=ref,sources=sources,topic=topic,
                   question=question,answer=answer,options=[answer,*wrong],explanation=explanations[ref]))
 if set(explanations)!={q["source"] for q in bank}:
  raise ValueError("Explanation IDs must match the bank")
-if len(bank)!=175:
- raise ValueError(f"Expected 175 questions, found {len(bank)}")
+if len(bank)!=183:
+ raise ValueError(f"Expected 183 questions, found {len(bank)}")
+if {id for ids in [*folder_sources.values(),*docx_sources.values()] for id in ids} - {q["id"] for q in bank}:
+ raise ValueError("Unknown question in folder sources")
 Path("src").mkdir(exist_ok=True)
 Path("src/bank.json").write_text(json.dumps(bank,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
 print(f"Validated {len(bank)} questions")

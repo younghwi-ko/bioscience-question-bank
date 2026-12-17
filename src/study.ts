@@ -36,6 +36,7 @@ export function parseStudy(raw: string | null): StudyData {
   } catch { return emptyStudy }
 }
 export function sourceLabel(source: string): string {
+  if (source.startsWith('추가자료 ')) return '추가자료'
   if (source.startsWith('개념서')) return '개념서 복원'
   if (source.startsWith('B-')) return '족보모음'
   return source.slice(0, 4) + ' 기출'
