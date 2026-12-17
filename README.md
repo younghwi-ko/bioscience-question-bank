@@ -17,6 +17,8 @@ npm run build
 
 `data/bank.txt`의 각 행은 출처, 단원, 질문, 정답, 오답 선지 세 개를 `|`와 `~`로 구분합니다. 짧은 용어 문제의 오답 선지는 `scripts/build-bank.py`에서 관리합니다. 수정 후 `python scripts/build-bank.py`를 실행하면 `src/bank.json`이 갱신됩니다. 생성된 JSON은 빌드에 포함됩니다.
 
+`data/explanations.txt`는 문항별 학습 해설을 출처 ID와 함께 관리합니다. 해설은 원본에 실린 해설을 그대로 옮긴 내용이 아닌 학습용 설명입니다. 일부 질문과 선지는 학습을 위해 재구성했습니다.
+
 ## GitHub Pages
 
 저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 설정합니다. main 브랜치에 푸시하면 워크플로가 테스트, 빌드, 배포를 수행합니다.

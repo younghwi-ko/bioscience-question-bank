@@ -6,6 +6,7 @@ export type Question = {
   question: string
   answer: string
   options: string[]
+  explanation: string
 }
 export type Attempt = { id: string; correct: boolean; selected: string; at: number }
 export type StudyData = { attempts: Attempt[]; saved: string[] }

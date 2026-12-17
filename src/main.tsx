@@ -177,7 +177,7 @@ function App() {
           <div className="row-meta"><b>{activeQuestion.topic}</b><span>{sourceLabel(activeQuestion.source)}</span></div>
           <h2>{activeQuestion.question}</h2>
           <div className="options">{session.options[session.index].map((o,i)=><button key={o} disabled={session.selected!==null} className={(session.selected!==null&&o===activeQuestion.answer?'correct ': '')+(session.selected===o&&o!==activeQuestion.answer?'incorrect':'')} onClick={()=>selectAnswer(o)}><span>{i+1}</span>{o}</button>)}</div>
-          {session.selected!==null&&<div className="feedback" role="status"><strong>{session.selected===activeQuestion.answer?'정답입니다':'오답입니다'}</strong><p>정답 · {activeQuestion.answer}</p></div>}
+          {session.selected!==null&&<div className="feedback" role="status"><strong>{session.selected===activeQuestion.answer?'정답입니다':'오답입니다'}</strong><p>정답 · {activeQuestion.answer}</p><div className="explanation"><b>해설</b><p>{activeQuestion.explanation}</p></div></div>}
           {session.selected!==null&&<p className="source-detail">출처 {activeQuestion.sources.join(' · ')}</p>}
           <div className="dialog-actions"><button className="secondary" onClick={()=>toggleSave(activeQuestion.id)}><Icon name="bookmark" size={17} filled={saved.has(activeQuestion.id)}/>{saved.has(activeQuestion.id)?'저장됨':'북마크'}</button>
             {session.selected!==null&&<button className="primary" onClick={nextQuestion}>{session.single?'완료':session.index+1===session.questions.length?'결과 보기':'다음 문제'}</button>}</div>

@@ -80,6 +80,14 @@ alternatives = {
 
 bank = []
 provenance=json.loads(Path("data/provenance.json").read_text(encoding="utf8"))
+explanations={}
+for line in Path("data/explanations.txt").read_text(encoding="utf8").splitlines():
+ if not line.strip() or line.startswith("#"):
+  continue
+ ref,explanation=line.split("|",1)
+ if ref in explanations or not explanation.strip():
+  raise ValueError(f"Invalid explanation: {ref}")
+ explanations[ref]=explanation
 for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
  if not line.strip() or line.startswith("#"):
   continue
@@ -92,7 +100,9 @@ for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
   raise ValueError(f"{ref}: invalid alternatives for {answer}: {wrong}")
  id=ref.replace("개념서 ","")
  bank.append(dict(id=id,source=ref,sources=provenance[id],topic=topic,
-                  question=question,answer=answer,options=[answer,*wrong]))
+                  question=question,answer=answer,options=[answer,*wrong],explanation=explanations[ref]))
+if set(explanations)!={q["source"] for q in bank}:
+ raise ValueError("Explanation IDs must match the bank")
 if len(bank)!=175:
  raise ValueError(f"Expected 175 questions, found {len(bank)}")
 Path("src").mkdir(exist_ok=True)
