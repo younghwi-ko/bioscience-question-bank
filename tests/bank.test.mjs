@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { shuffle, latestAttempts, parseStudy, sourceLabel } from '../src/study.ts'
 
 const bank = JSON.parse(readFileSync(new URL('../src/bank.json', import.meta.url), 'utf8'))
-test('all 198 questions have unique IDs and four distinct choices', () => {
-  assert.equal(bank.length, 198)
+test('all 207 questions have unique IDs and four distinct choices', () => {
+  assert.equal(bank.length, 207)
   assert.equal(new Set(bank.map(q => q.id)).size, bank.length)
   for (const q of bank) {
     assert.equal(q.options.length, 4, q.id)
