@@ -36,6 +36,9 @@ export function parseStudy(raw: string | null): StudyData {
   } catch { return emptyStudy }
 }
 export function sourceLabel(source: string): string {
+  const week = source.match(/TalkFile_(\d+)주차/)
+  if (week) return `${week[1]}주차 퀴즈`
+  if (source.includes('TalkFile_퀴즈.pdf.pdf')) return 'TalkFile 퀴즈'
   if (source.startsWith('추가자료 ')) return '추가자료'
   if (source.startsWith('개념서')) return '개념서 복원'
   if (source.startsWith('B-')) return '족보모음'

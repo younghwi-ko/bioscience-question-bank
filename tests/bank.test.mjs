@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { shuffle, latestAttempts, parseStudy, sourceLabel } from '../src/study.ts'
 
 const bank = JSON.parse(readFileSync(new URL('../src/bank.json', import.meta.url), 'utf8'))
-test('all 217 questions have unique IDs and four distinct choices', () => {
-  assert.equal(bank.length, 217)
+test('all 218 questions have unique IDs and four distinct choices', () => {
+  assert.equal(bank.length, 218)
   assert.equal(new Set(bank.map(q => q.id)).size, bank.length)
   for (const q of bank) {
     assert.equal(q.options.length, 4, q.id)
@@ -34,4 +34,15 @@ test('invalid storage is safe to read', () => {
 
 test("supplemented recall topics remain available", () => {
   for (let n = 25; n <= 34; n++) assert.ok(bank.some(q => q.source === `추가자료 R-${n}`))
+})
+
+test('weekly quiz pages link to all reviewed questions', () => {
+  const pages = JSON.parse(readFileSync(new URL('../data/folder-sources.json', import.meta.url), 'utf8'))
+  assert.equal(Object.keys(pages).length, 15)
+  for (const [page, ids] of Object.entries(pages)) {
+    assert.equal(ids.length, 4, page)
+    for (const id of ids) assert.ok(bank.some(q => q.id === id && q.sources.includes('추가자료 ' + page)), page + ' ' + id)
+  }
+  assert.equal(sourceLabel('추가자료 TalkFile_3주차 퀴즈.pdf.pdf p.1'), '3주차 퀴즈')
+  assert.equal(sourceLabel('추가자료 TalkFile_퀴즈.pdf.pdf p.6'), 'TalkFile 퀴즈')
 })
