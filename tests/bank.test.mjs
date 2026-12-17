@@ -12,6 +12,7 @@ test('all 175 questions have unique IDs and four distinct choices', () => {
     assert.equal(new Set(q.options).size, 4, q.id)
     assert.ok(q.options.includes(q.answer), q.id)
     assert.ok(q.question && q.topic && q.source, q.id)
+    assert.ok(q.sources.includes(q.source), q.id)
   }
 })
 test('shuffle preserves items and does not mutate input', () => {

@@ -79,6 +79,7 @@ alternatives = {
 }
 
 bank = []
+provenance=json.loads(Path("data/provenance.json").read_text(encoding="utf8"))
 for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
  if not line.strip() or line.startswith("#"):
   continue
@@ -89,7 +90,8 @@ for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
   raise ValueError("duplicate "+ref)
  if len(wrong)!=3 or len(set(wrong+[answer]))!=4 or not all(wrong):
   raise ValueError(f"{ref}: invalid alternatives for {answer}: {wrong}")
- bank.append(dict(id=ref.replace("개념서 ",""),source=ref,topic=topic,
+ id=ref.replace("개념서 ","")
+ bank.append(dict(id=id,source=ref,sources=provenance[id],topic=topic,
                   question=question,answer=answer,options=[answer,*wrong]))
 if len(bank)!=175:
  raise ValueError(f"Expected 175 questions, found {len(bank)}")

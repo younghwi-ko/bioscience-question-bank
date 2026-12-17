@@ -1,6 +1,7 @@
 export type Question = {
   id: string
   source: string
+  sources: string[]
   topic: string
   question: string
   answer: string

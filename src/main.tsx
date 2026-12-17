@@ -54,14 +54,14 @@ function App() {
     const base = view==='wrong' ? wrong : view==='saved' ? bank.filter(q=>saved.has(q.id)) : bank
     const term=search.trim().toLocaleLowerCase()
     return base.filter(q=>(topic==='전체'||q.topic===topic) &&
-      (source==='전체'||sourceLabel(q.source)===source) &&
+      (source==='전체'||q.sources.some(s=>sourceLabel(s)===source)) &&
       (!term || (q.question+' '+q.topic+' '+q.source).toLocaleLowerCase().includes(term)))
   },[view,wrong,saved,topic,source,search])
   const pageSize=10
   const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize))
   const currentPage=Math.min(page,pageCount)
   const visible=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize)
-  const sources=[...new Set(bank.map(q=>sourceLabel(q.source)))]
+  const sources=['족보모음','24-1 기출','24-2 기출','25-1 기출','25-2 기출','개념서 복원']
   const quizPool=bank.filter(q=>quizTopic==='전체'||q.topic===quizTopic)
 
   function navigate(next:View) {
@@ -144,7 +144,7 @@ function App() {
           {visible.map((q,i)=><article className="question-row" key={q.id}>
             <button className="row-main" onClick={()=>start([q],true)}>
               <span className="row-number">{String((currentPage-1)*pageSize+i+1).padStart(2,'0')}</span>
-              <span className="row-text"><span className="row-meta"><b>{q.topic}</b><span>{sourceLabel(q.source)}</span>{latest.has(q.id)&&<span className={latest.get(q.id)?.correct?'right-tag':'wrong-tag'}>{latest.get(q.id)?.correct?'정답':'오답'}</span>}</span><strong>{q.question}</strong></span>
+              <span className="row-text"><span className="row-meta"><b>{q.topic}</b><span>{source==='전체'?sourceLabel(q.source):source}</span>{latest.has(q.id)&&<span className={latest.get(q.id)?.correct?'right-tag':'wrong-tag'}>{latest.get(q.id)?.correct?'정답':'오답'}</span>}</span><strong>{q.question}</strong></span>
             </button>
             <button className={'save-button '+(saved.has(q.id)?'is-saved':'')} onClick={()=>toggleSave(q.id)} aria-label={saved.has(q.id)?'북마크 해제':'북마크 저장'} aria-pressed={saved.has(q.id)}><Icon name="bookmark" size={19} filled={saved.has(q.id)}/></button>
             <button className="open-button" onClick={()=>start([q],true)} aria-label="문제 풀기"><Icon name="chevron" size={18}/></button>
@@ -178,6 +178,7 @@ function App() {
           <h2>{activeQuestion.question}</h2>
           <div className="options">{session.options[session.index].map((o,i)=><button key={o} disabled={session.selected!==null} className={(session.selected!==null&&o===activeQuestion.answer?'correct ': '')+(session.selected===o&&o!==activeQuestion.answer?'incorrect':'')} onClick={()=>selectAnswer(o)}><span>{i+1}</span>{o}</button>)}</div>
           {session.selected!==null&&<div className="feedback" role="status"><strong>{session.selected===activeQuestion.answer?'정답입니다':'오답입니다'}</strong><p>정답 · {activeQuestion.answer}</p></div>}
+          {session.selected!==null&&<p className="source-detail">출처 {activeQuestion.sources.join(' · ')}</p>}
           <div className="dialog-actions"><button className="secondary" onClick={()=>toggleSave(activeQuestion.id)}><Icon name="bookmark" size={17} filled={saved.has(activeQuestion.id)}/>{saved.has(activeQuestion.id)?'저장됨':'북마크'}</button>
             {session.selected!==null&&<button className="primary" onClick={nextQuestion}>{session.single?'완료':session.index+1===session.questions.length?'결과 보기':'다음 문제'}</button>}</div>
         </>:<>
