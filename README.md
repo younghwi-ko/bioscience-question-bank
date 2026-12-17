@@ -29,7 +29,7 @@ R-1부터 R-34까지는 비공식 복기에서 확인한 주제를 바탕으로 
 
 ## GitHub Pages
 
-저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 설정합니다. main 브랜치에 푸시하면 워크플로가 테스트, 빌드, 배포를 수행합니다.
+저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 설정합니다. Pages가 중지되어 있다면 Source를 GitHub Actions로 다시 설정한 뒤 Deploy to GitHub Pages 워크플로를 실행합니다. main 브랜치에 푸시하면 워크플로가 테스트, 빌드, 배포를 수행합니다.
 
 R-25부터 R-34까지는 비공식 복기 6, 8, 16, 17, 21, 24, 25, 28, 33, 34번의 개념을 보완한 문항입니다. 기존 문항 ID와 학습 기록은 유지됩니다.
 
