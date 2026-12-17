@@ -1,0 +1,22 @@
+# 생명과학의 세계 문제은행
+
+React, TypeScript, Vite로 만든 정적 학습 사이트입니다. 족보 및 개념서 복원 문제 175개를 4지선다로 정리했습니다. 일부 문항의 표현과 선지는 학습용으로 보완했습니다.
+
+## 실행
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+문제 검색, 단원·출처 필터, 랜덤 퀴즈, 오답노트, 북마크, 학습 현황을 제공합니다. 기록은 브라우저 localStorage에 저장되며 기기 간 동기화되지 않습니다.
+
+## 문제 관리
+
+`data/bank.txt`의 각 행은 출처, 단원, 질문, 정답, 오답 선지 세 개를 `|`와 `~`로 구분합니다. 짧은 용어 문제의 오답 선지는 `scripts/build-bank.py`에서 관리합니다. 수정 후 `python scripts/build-bank.py`를 실행하면 `src/bank.json`이 갱신됩니다. 생성된 JSON은 빌드에 포함됩니다.
+
+## GitHub Pages
+
+저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 설정합니다. main 브랜치에 푸시하면 워크플로가 테스트, 빌드, 배포를 수행합니다.
