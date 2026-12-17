@@ -65,3 +65,18 @@ test('all 207 DOCX question positions have linked bank entries', () => {
     })
   }
 })
+
+test('full quiz checkpoints restore every question and reject invalid progress', async () => {
+  const { parseFullCheckpoint } = await import('../src/study.ts')
+  const ids = bank.map(q => q.id)
+  const selected = bank[0].answer
+  const answer = { id: ids[0], selected, correct: true, at: 1 }
+  const progress = { ids, index: 0, selected, answers: [answer] }
+  assert.deepEqual(parseFullCheckpoint(JSON.stringify(progress), bank), progress)
+  assert.equal(parseFullCheckpoint('{', bank), null)
+  assert.equal(parseFullCheckpoint(JSON.stringify({ ...progress, ids: ids.slice(1) }), bank), null)
+  assert.equal(parseFullCheckpoint(JSON.stringify({ ...progress, index: 2 }), bank), null)
+  assert.equal(parseFullCheckpoint(JSON.stringify({ ...progress, selected: 'invalid' }), bank), null)
+  const next = { ids, index: 1, selected: null, answers: [answer] }
+  assert.deepEqual(parseFullCheckpoint(JSON.stringify(next), bank), next)
+})

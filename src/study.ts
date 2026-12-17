@@ -10,6 +10,28 @@ export type Question = {
 }
 export type Attempt = { id: string; correct: boolean; selected: string; at: number }
 export type StudyData = { attempts: Attempt[]; saved: string[] }
+export type FullCheckpoint = { ids: string[]; index: number; selected: string | null; answers: Attempt[] }
+
+export function parseFullCheckpoint(raw: string | null, bank: Question[]): FullCheckpoint | null {
+  try {
+    const value = JSON.parse(raw ?? 'null')
+    if (!value || !Array.isArray(value.ids) || value.ids.length !== bank.length ||
+      new Set(value.ids).size !== bank.length || !Number.isInteger(value.index) ||
+      value.index < 0 || value.index >= bank.length || !Array.isArray(value.answers)) return null
+    const byId = new Map(bank.map(q => [q.id, q]))
+    if (!value.ids.every((id: unknown) => typeof id === 'string' && byId.has(id))) return null
+    const selected = value.selected
+    if (selected !== null && (typeof selected !== 'string' ||
+      !byId.get(value.ids[value.index])?.options.includes(selected))) return null
+    if (value.answers.length !== value.index + (selected === null ? 0 : 1)) return null
+    if (!value.answers.every((a: Attempt, i: number) => a &&
+      a.id === value.ids[i] && typeof a.correct === 'boolean' &&
+      typeof a.selected === 'string' && byId.get(a.id)?.options.includes(a.selected) &&
+      a.correct === (a.selected === byId.get(a.id)?.answer) && Number.isFinite(a.at))) return null
+    if (selected !== null && value.answers[value.index]?.selected !== selected) return null
+    return value as FullCheckpoint
+  } catch { return null }
+}
 export const emptyStudy: StudyData = { attempts: [], saved: [] }
 
 export function shuffle<T>(items: readonly T[], random = Math.random): T[] {

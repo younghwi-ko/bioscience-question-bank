@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import rawBank from './bank.json'
 import { CellIllustration, Icon, Mark } from './Icons'
-import { latestAttempts, parseStudy, shuffle, sourceLabel, type Attempt, type Question, type StudyData } from './study'
+import { latestAttempts, parseStudy, parseFullCheckpoint, shuffle, sourceLabel, type FullCheckpoint, type Attempt, type Question, type StudyData } from './study'
 import { installAnalytics } from './analytics'
 import './style.css'
 
@@ -11,6 +11,7 @@ installAnalytics()
 const bank: Question[] = rawBank
 const topics = ['세포', '유전', '암', '면역', '신경', '바이러스', '줄기세포', '식물', '미생물', '의학']
 const storageKey = 'bioscience-bank-study-v1'
+const fullSessionKey = 'bioscience-bank-full-session-v1'
 type View = 'bank' | 'quiz' | 'wrong' | 'saved' | 'stats'
 const nav: {id:View; label:string; icon:string}[] = [
   {id:'bank',label:'문제은행',icon:'bank'},
@@ -19,10 +20,14 @@ const nav: {id:View; label:string; icon:string}[] = [
   {id:'saved',label:'북마크',icon:'bookmark'},
   {id:'stats',label:'학습 현황',icon:'chart'},
 ]
-type Session = { questions: Question[]; options: string[][]; index: number; selected: string | null; answers: Attempt[]; single: boolean; done: boolean }
+type Session = { questions: Question[]; options: string[][]; index: number; selected: string | null; answers: Attempt[]; single: boolean; done: boolean; full: boolean }
 
 function loadStudy(): StudyData {
   try { return parseStudy(localStorage.getItem(storageKey)) } catch { return parseStudy(null) }
+}
+
+function loadFullSession(): FullCheckpoint | null {
+  try { return parseFullCheckpoint(localStorage.getItem(fullSessionKey), bank) } catch { return null }
 }
 
 function App() {
@@ -33,6 +38,7 @@ function App() {
   const [search,setSearch] = useState('')
   const [page,setPage] = useState(1)
   const [session,setSession] = useState<Session | null>(null)
+  const [checkpoint,setCheckpoint] = useState<FullCheckpoint | null>(loadFullSession)
   const [quizTopic,setQuizTopic] = useState('전체')
   const [quizCount,setQuizCount] = useState(10)
   const [storageError,setStorageError] = useState(false)
@@ -50,6 +56,20 @@ function App() {
   useEffect(()=>{
     if (session && !dialog.current?.open) dialog.current?.showModal()
     if (!session && dialog.current?.open) dialog.current.close()
+  },[session])
+  useEffect(()=>{
+    if (!session?.full) return
+    try {
+      if (session.done) {
+        localStorage.removeItem(fullSessionKey)
+        setCheckpoint(null)
+      } else {
+        const next: FullCheckpoint = { ids:session.questions.map(q=>q.id), index:session.index,
+          selected:session.selected, answers:session.answers }
+        localStorage.setItem(fullSessionKey,JSON.stringify(next))
+        setCheckpoint(next)
+      }
+    } catch { setStorageError(true) }
   },[session])
   useEffect(()=>{setPage(1)},[view,topic,source,search])
 
@@ -71,11 +91,23 @@ function App() {
     setView(next); setTopic('전체'); setSource('전체'); setSearch(''); setPage(1)
     window.scrollTo({top:0,behavior:'auto'})
   }
-  function start(questions:Question[],single=false) {
+  function start(questions:Question[],single=false,full=false) {
     if (!questions.length) return
-    setSession({questions,options:questions.map(q=>shuffle(q.options)),index:0,selected:null,answers:[],single,done:false})
+    setSession({questions,options:questions.map(q=>shuffle(q.options)),index:0,selected:null,answers:[],single,full,done:false})
   }
   function randomQuiz(pool:Question[]=bank,count=10) { start(shuffle(pool).slice(0,count)) }
+  function fullQuiz() {
+    if (!checkpoint) { start(bank,false,true); return }
+    const byId=new Map(bank.map(q=>[q.id,q]))
+    const questions=checkpoint.ids.map(id=>byId.get(id)!)
+    setSession({questions,options:questions.map(q=>shuffle(q.options)),index:checkpoint.index,
+      selected:checkpoint.selected,answers:checkpoint.answers,single:false,full:true,done:false})
+  }
+  function restartFullQuiz() {
+    if (window.confirm('전체 풀이를 처음부터 다시 시작할까요? 기존 이어하기 위치가 바뀝니다. 풀이 기록은 유지됩니다.')) {
+      start(bank,false,true)
+    }
+  }
   function toggleSave(id:string) {
     setStudy(s=>({...s,saved:s.saved.includes(id)?s.saved.filter(x=>x!==id):[...s.saved,id]}))
   }
@@ -126,7 +158,10 @@ function App() {
             <div className="hero-kicker"><Icon name="layers" size={16}/> 생명과학 기말 대비</div>
             <h1>생명과학 문제은행</h1>
             <p>기출과 복원 문제를 단원별로 풀고<br className="desktop-break"/> 헷갈린 개념을 다시 확인하세요.</p>
+            <div className="hero-actions">
             <button className="primary" onClick={()=>randomQuiz()}><Icon name="shuffle" size={18}/> 10문제 랜덤 풀이</button>
+            <button className="secondary" onClick={fullQuiz}>{checkpoint?`전체 풀이 이어하기 · ${checkpoint.index+1}/${bank.length}`:`전체 ${bank.length}문제 풀기`}</button>
+            </div>
           </div>
           <div className="hero-art"><CellIllustration/></div>
         </section>
@@ -160,9 +195,10 @@ function App() {
         <div className="panel-icon"><Icon name="quiz" size={25}/></div><h1>랜덤 퀴즈</h1>
         <p>단원과 문항 수를 선택하면 무작위로 출제합니다.</p>
         <label className="field">단원<select value={quizTopic} onChange={e=>setQuizTopic(e.target.value)}><option>전체</option>{topics.map(t=><option key={t}>{t}</option>)}</select></label>
-        <label className="field">문항 수<select value={quizCount} onChange={e=>setQuizCount(Number(e.target.value))}>{[5,10,20,30].map(n=><option value={n} key={n}>{n}문제</option>)}</select></label>
+        <label className="field">문항 수<select value={quizCount} onChange={e=>setQuizCount(Number(e.target.value))}>{[5,10,20,30].map(n=><option value={n} key={n}>{n}문제</option>)}<option value={0}>선택 범위 전체 ({quizPool.length}문제)</option></select></label>
         <p className="muted">선택 범위에 {quizPool.length}문제가 있습니다.</p>
-        <button className="primary" onClick={()=>randomQuiz(quizPool,quizCount)}>퀴즈 시작</button>
+        <button className="primary" onClick={()=>quizCount===0 && quizTopic==='전체'?fullQuiz():randomQuiz(quizPool,quizCount || quizPool.length)}>{quizCount===0 && quizTopic==='전체' && checkpoint?'전체 풀이 이어하기':'퀴즈 시작'}</button>
+        {checkpoint && <button className="secondary restart-full" onClick={restartFullQuiz}>전체 풀이 처음부터</button>}
       </section>}
       {view==='stats'&&<section className="panel stats-panel">
         <div className="panel-icon"><Icon name="chart" size={25}/></div><h1>학습 현황</h1><p>이 브라우저에 저장된 풀이 기록입니다.</p>
