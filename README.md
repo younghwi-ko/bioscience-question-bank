@@ -23,6 +23,10 @@ npm run build
 
 R-1부터 R-24까지는 비공식 복기에서 확인한 주제를 바탕으로 새로 작성한 학습 문항입니다. R-16부터 R-24까지는 불명확한 내용을 관련 개념으로 재구성한 문항입니다. 실제 시험 문구와 정답을 확정한 자료는 아닙니다. 검토에 사용한 참고 자료는 `data/review-references.md`에 정리했습니다.
 
+## 방문 통계
+
+운영 사이트에서만 GoatCounter 방문 통계를 전송합니다. 학습 기록과 답안은 전송하지 않습니다. 브라우저의 추적 거부 또는 전역 개인정보 보호 신호가 설정되면 집계하지 않습니다. 방문 통계는 [GoatCounter 대시보드](https://koyounghwi.goatcounter.com/)에서 확인할 수 있습니다. 방문 수는 추정치입니다.
+
 ## GitHub Pages
 
 저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 설정합니다. main 브랜치에 푸시하면 워크플로가 테스트, 빌드, 배포를 수행합니다.

@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client'
 import rawBank from './bank.json'
 import { CellIllustration, Icon, Mark } from './Icons'
 import { latestAttempts, parseStudy, shuffle, sourceLabel, type Attempt, type Question, type StudyData } from './study'
+import { installAnalytics } from './analytics'
 import './style.css'
+
+installAnalytics()
 
 const bank: Question[] = rawBank
 const topics = ['세포', '유전', '암', '면역', '신경', '바이러스', '줄기세포', '식물', '미생물', '의학']
