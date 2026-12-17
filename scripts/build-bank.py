@@ -78,6 +78,7 @@ alternatives = {
  "항체를 생산하는 적응면역 반응에 관여하는 림프구는?":"", 
 }
 
+pdf_sources=json.loads(Path("data/folder-pdf-sources.json").read_text(encoding="utf8"))
 bank = []
 provenance=json.loads(Path("data/provenance.json").read_text(encoding="utf8"))
 folder_sources=json.loads(Path("data/folder-sources.json").read_text(encoding="utf8"))
@@ -106,12 +107,13 @@ for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
   raise ValueError(f"Missing provenance: {ref}")
  sources.extend("추가자료 "+file for file,ids in folder_sources.items() if id in ids)
  sources.extend(f"추가자료 {file} 문항 {n}" for file,ids in docx_sources.items() for n,qid in enumerate(ids,1) if qid==id)
+ sources.extend("추가자료 "+file for file,qid in pdf_sources.items() if qid==id)
  bank.append(dict(id=id,source=ref,sources=sources,topic=topic,
                   question=question,answer=answer,options=[answer,*wrong],explanation=explanations[ref]))
 if set(explanations)!={q["source"] for q in bank}:
  raise ValueError("Explanation IDs must match the bank")
-if len(bank)!=218:
- raise ValueError(f"Expected 218 questions, found {len(bank)}")
+if len(bank)!=223:
+ raise ValueError(f"Expected 223 questions, found {len(bank)}")
 if {id for ids in [*folder_sources.values(),*docx_sources.values()] for id in ids} - {q["id"] for q in bank}:
  raise ValueError("Unknown question in folder sources")
 Path("src").mkdir(exist_ok=True)

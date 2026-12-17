@@ -37,3 +37,6 @@ R 문항은 비공식 복기에서 파악한 개념을 바탕으로 작성했습
 | R-32 | [장기이식 절차](https://www.organdonor.gov/learn/process/transplant-process) |
 | R-33 | [알레르기 반응 기전](https://www.ncbi.nlm.nih.gov/books/NBK27112/) |
 | R-34 | [NIH 뇌 인터페이스 연구](https://www.nih.gov/news-events/nih-research-matters/brain-computer-device-helps-man-speak), [치매 뇌 자극 연구](https://www.nia.nih.gov/clinical-trials/home-based-brain-stimulation-cognitive-and-movement-dysfunction-dementia) |
+
+| Q-13 | [혈관 투과성과 염증](https://pmc.ncbi.nlm.nih.gov/articles/PMC2878124/) |
+| Q-14 | [근육과 피부의 고유감각 기여](https://pmc.ncbi.nlm.nih.gov/articles/PMC3075285/) |

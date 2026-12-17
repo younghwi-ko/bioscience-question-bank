@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { shuffle, latestAttempts, parseStudy, sourceLabel } from '../src/study.ts'
 
 const bank = JSON.parse(readFileSync(new URL('../src/bank.json', import.meta.url), 'utf8'))
-test('all 218 questions have unique IDs and four distinct choices', () => {
-  assert.equal(bank.length, 218)
+test('all 223 questions have unique IDs and four distinct choices', () => {
+  assert.equal(bank.length, 223)
   assert.equal(new Set(bank.map(q => q.id)).size, bank.length)
   for (const q of bank) {
     assert.equal(q.options.length, 4, q.id)
@@ -45,4 +45,23 @@ test('weekly quiz pages link to all reviewed questions', () => {
   }
   assert.equal(sourceLabel('추가자료 TalkFile_3주차 퀴즈.pdf.pdf p.1'), '3주차 퀴즈')
   assert.equal(sourceLabel('추가자료 TalkFile_퀴즈.pdf.pdf p.6'), 'TalkFile 퀴즈')
+})
+
+test('all 50 midterm and final PDF items have a linked question', () => {
+  const pages = JSON.parse(readFileSync(new URL('../data/folder-pdf-sources.json', import.meta.url), 'utf8'))
+  assert.equal(Object.keys(pages).length, 50)
+  for (const [item, id] of Object.entries(pages)) {
+    assert.ok(bank.some(q => q.id === id && q.sources.includes('추가자료 ' + item)), item)
+  }
+})
+
+test('all 207 DOCX question positions have linked bank entries', () => {
+  const files = JSON.parse(readFileSync(new URL('../data/folder-docx-sources.json', import.meta.url), 'utf8'))
+  assert.equal(Object.values(files).flat().length, 207)
+  for (const [file, ids] of Object.entries(files)) {
+    ids.forEach((id, index) => {
+      const source = '추가자료 ' + file + ' 문항 ' + (index + 1)
+      assert.ok(bank.some(q => q.id === id && q.sources.includes(source)), source)
+    })
+  }
 })

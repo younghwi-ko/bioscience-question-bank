@@ -64,7 +64,7 @@ function App() {
   const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize))
   const currentPage=Math.min(page,pageCount)
   const visible=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize)
-  const sources=['족보모음','24-1 기출','24-2 기출','25-1 기출','25-2 기출','개념서 복원','추가자료','3주차 퀴즈','4주차 퀴즈','5주차 퀴즈','7주차 퀴즈','TalkFile 퀴즈']
+  const sources=['족보모음','24-1 기출','24-2 기출','25-1 기출','25-2 기출','개념서 복원','추가자료','3주차 퀴즈','4주차 퀴즈','5주차 퀴즈','7주차 퀴즈','TalkFile 퀴즈','생과세 족보 PDF']
   const quizPool=bank.filter(q=>quizTopic==='전체'||q.topic===quizTopic)
 
   function navigate(next:View) {

@@ -36,6 +36,7 @@ export function parseStudy(raw: string | null): StudyData {
   } catch { return emptyStudy }
 }
 export function sourceLabel(source: string): string {
+  if (source.includes('생과세 족보.pdf')) return '생과세 족보 PDF'
   const week = source.match(/TalkFile_(\d+)주차/)
   if (week) return `${week[1]}주차 퀴즈`
   if (source.includes('TalkFile_퀴즈.pdf.pdf')) return 'TalkFile 퀴즈'
