@@ -110,8 +110,8 @@ for line in Path("data/bank.txt").read_text(encoding="utf8").splitlines():
                   question=question,answer=answer,options=[answer,*wrong],explanation=explanations[ref]))
 if set(explanations)!={q["source"] for q in bank}:
  raise ValueError("Explanation IDs must match the bank")
-if len(bank)!=207:
- raise ValueError(f"Expected 207 questions, found {len(bank)}")
+if len(bank)!=217:
+ raise ValueError(f"Expected 217 questions, found {len(bank)}")
 if {id for ids in [*folder_sources.values(),*docx_sources.values()] for id in ids} - {q["id"] for q in bank}:
  raise ValueError("Unknown question in folder sources")
 Path("src").mkdir(exist_ok=True)

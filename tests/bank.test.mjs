@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { shuffle, latestAttempts, parseStudy, sourceLabel } from '../src/study.ts'
 
 const bank = JSON.parse(readFileSync(new URL('../src/bank.json', import.meta.url), 'utf8'))
-test('all 207 questions have unique IDs and four distinct choices', () => {
-  assert.equal(bank.length, 207)
+test('all 217 questions have unique IDs and four distinct choices', () => {
+  assert.equal(bank.length, 217)
   assert.equal(new Set(bank.map(q => q.id)).size, bank.length)
   for (const q of bank) {
     assert.equal(q.options.length, 4, q.id)
@@ -30,4 +30,8 @@ test('invalid storage is safe to read', () => {
   assert.deepEqual(parseStudy('{"attempts":[null],"saved":["a","a",2]}'), { attempts: [], saved: ['a'] })
   assert.equal(sourceLabel('B-1'), '족보모음')
   assert.equal(sourceLabel('추가자료 Q-1'), '추가자료')
+})
+
+test("supplemented recall topics remain available", () => {
+  for (let n = 25; n <= 34; n++) assert.ok(bank.some(q => q.source === `추가자료 R-${n}`))
 })

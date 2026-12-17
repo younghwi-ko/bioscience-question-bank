@@ -26,3 +26,14 @@ R 문항은 비공식 복기에서 파악한 개념을 바탕으로 작성했습
 | R-22 | [Genome editing without residual transgenes](https://academic.oup.com/plphys/article/188/4/1757/6459182) |
 | R-23 | [NIH brain-computer interface research](https://www.nih.gov/news-events/nih-research-matters/brain-computer-device-helps-man-speak) |
 | R-24 | [Effector mechanisms in allergic reactions](https://www.ncbi.nlm.nih.gov/books/NBK27112/) |
+
+| R-25 | [ASO·siRNA 비교](https://www.jacc.org/doi/full/10.1016/j.jacc.2020.05.070) |
+| R-26 | [칼시뉴린 억제제](https://www.ncbi.nlm.nih.gov/books/NBK558995/) |
+| R-27 | [APA 오정보 효과](https://dictionary.apa.org/misinformation-effect) |
+| R-28 | [NHGRI RNA-seq](https://www.genome.gov/genetics-glossary/RNA-seq) |
+| R-29 | [아토피 피부염과 미생물군](https://pubmed.ncbi.nlm.nih.gov/36301755/), [장내 미생물 연구](https://pmc.ncbi.nlm.nih.gov/articles/PMC11721037/) |
+| R-30 | [OpenStax 능동수송](https://openstax.org/books/biology/pages/5-3-active-transport) |
+| R-31 | [현미·보리 식이섬유 연구](https://pmc.ncbi.nlm.nih.gov/articles/PMC8282825/) |
+| R-32 | [장기이식 절차](https://www.organdonor.gov/learn/process/transplant-process) |
+| R-33 | [알레르기 반응 기전](https://www.ncbi.nlm.nih.gov/books/NBK27112/) |
+| R-34 | [NIH 뇌 인터페이스 연구](https://www.nih.gov/news-events/nih-research-matters/brain-computer-device-helps-man-speak), [치매 뇌 자극 연구](https://www.nia.nih.gov/clinical-trials/home-based-brain-stimulation-cognitive-and-movement-dysfunction-dementia) |
