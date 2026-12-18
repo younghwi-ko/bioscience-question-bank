@@ -127,3 +127,9 @@ h1,h2,p{margin:0}
 @media(max-width:760px){.hero-actions{margin-top:12px}.hero-actions .secondary{font-size:12px;min-height:36px;padding:0 10px}}
 
 .restart-full{margin:18px 0 0 8px}
+
+.question-jump{display:flex;align-items:center;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.question-jump .secondary{min-height:36px;padding:0 12px}
+.question-jump label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.question-jump input{width:68px;min-height:36px;border:1px solid #cbd7c8;border-radius:8px;padding:5px 7px;color:var(--ink);background:#fff}
+.dialog-actions{flex-wrap:wrap}

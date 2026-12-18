@@ -79,4 +79,10 @@ test('full quiz checkpoints restore every question and reject invalid progress',
   assert.equal(parseFullCheckpoint(JSON.stringify({ ...progress, selected: 'invalid' }), bank), null)
   const next = { ids, index: 1, selected: null, answers: [answer] }
   assert.deepEqual(parseFullCheckpoint(JSON.stringify(next), bank), next)
+  const later = { ids, index: 42, selected: null, answers: [answer] }
+  assert.deepEqual(parseFullCheckpoint(JSON.stringify(later), bank), later)
+  const laterAnswer = { id: ids[42], selected: bank[42].answer, correct: true, at: 2 }
+  const outOfOrder = { ids, index: 0, selected, answers: [laterAnswer, answer] }
+  assert.deepEqual(parseFullCheckpoint(JSON.stringify(outOfOrder), bank), outOfOrder)
+  assert.equal(parseFullCheckpoint(JSON.stringify({ ...later, answers: [answer, answer] }), bank), null)
 })

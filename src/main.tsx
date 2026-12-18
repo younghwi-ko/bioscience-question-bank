@@ -61,8 +61,15 @@ function App() {
     if (!session?.full) return
     try {
       if (session.done) {
-        localStorage.removeItem(fullSessionKey)
-        setCheckpoint(null)
+        const remaining=session.questions.findIndex(q=>!session.answers.some(a=>a.id===q.id))
+        if (remaining<0) {
+          localStorage.removeItem(fullSessionKey)
+          setCheckpoint(null)
+        } else {
+          const next: FullCheckpoint={ids:session.questions.map(q=>q.id),index:remaining,selected:null,answers:session.answers}
+          localStorage.setItem(fullSessionKey,JSON.stringify(next))
+          setCheckpoint(next)
+        }
       } else {
         const next: FullCheckpoint = { ids:session.questions.map(q=>q.id), index:session.index,
           selected:session.selected, answers:session.answers }
@@ -71,6 +78,7 @@ function App() {
       }
     } catch { setStorageError(true) }
   },[session])
+  useEffect(()=>{ if (dialog.current) dialog.current.scrollTop=0 },[session?.index])
   useEffect(()=>{setPage(1)},[view,topic,source,search])
 
   const filtered = useMemo(()=>{
@@ -119,12 +127,25 @@ function App() {
     setSession({...session,selected:option,answers:[...session.answers,attempt]})
   }
   function nextQuestion() {
-    if (!session || session.selected===null) return
+    if (!session) return
     if (session.single) { setSession(null); return }
     if (session.index+1===session.questions.length) setSession({...session,done:true})
-    else setSession({...session,index:session.index+1,selected:null})
+    else moveToQuestion(session.index+1)
+  }
+  function moveToQuestion(index:number) {
+    if (!session || index<0 || index>=session.questions.length) return
+    const answer=session.answers.find(a=>a.id===session.questions[index].id)
+    setSession({...session,index,selected:answer?.selected ?? null})
+  }
+  function resumeUnanswered() {
+    if (!session) return
+    if (!session.full) { start(unanswered); return }
+    const index=session.questions.findIndex(q=>!session.answers.some(a=>a.id===q.id))
+    if (index>=0) setSession({...session,index,selected:null,done:false})
   }
   const activeQuestion=session?.questions[session.index]
+  const answeredIds=new Set(session?.answers.map(a=>a.id) ?? [])
+  const unanswered=session?.questions.filter(q=>!answeredIds.has(q.id)) ?? []
   const wrongInSession=session?.answers.filter(a=>!a.correct).map(a=>bank.find(q=>q.id===a.id)).filter((q):q is Question=>!!q) ?? []
   const title=nav.find(n=>n.id===view)?.label ?? ''
 
@@ -213,16 +234,22 @@ function App() {
         <div className="dialog-top"><span>{session.single?'문제 풀이':session.done?'풀이 결과':'퀴즈 '+(session.index+1)+' / '+session.questions.length}</span><button className="icon-button" onClick={()=>setSession(null)} aria-label="닫기"><Icon name="close"/></button></div>
         {!session.done?<>
           {!session.single&&<div className="progress-track dialog-progress"><span style={{width:((session.index+1)/session.questions.length*100)+'%'}}/></div>}
+          {!session.single&&<form className="question-jump" onSubmit={e=>{e.preventDefault(); const value=Number(new FormData(e.currentTarget).get('number')); if(Number.isInteger(value)) moveToQuestion(value-1)}}>
+            <button type="button" className="secondary" disabled={session.index===0} onClick={()=>moveToQuestion(session.index-1)}>이전</button>
+            <label>문제 번호 <input key={session.index} name="number" type="number" min={1} max={session.questions.length} defaultValue={session.index+1} required/></label>
+            <button className="secondary" type="submit">이동</button>
+          </form>}
           <div className="row-meta"><b>{activeQuestion.topic}</b><span>{sourceLabel(activeQuestion.source)}</span></div>
           <h2>{activeQuestion.question}</h2>
           <div className="options">{session.options[session.index].map((o,i)=><button key={o} disabled={session.selected!==null} className={(session.selected!==null&&o===activeQuestion.answer?'correct ': '')+(session.selected===o&&o!==activeQuestion.answer?'incorrect':'')} onClick={()=>selectAnswer(o)}><span>{i+1}</span>{o}</button>)}</div>
           {session.selected!==null&&<div className="feedback" role="status"><strong>{session.selected===activeQuestion.answer?'정답입니다':'오답입니다'}</strong><p>정답 · {activeQuestion.answer}</p><div className="explanation"><b>해설</b><p>{activeQuestion.explanation}</p></div></div>}
           {session.selected!==null&&<p className="source-detail">출처 {activeQuestion.sources.join(' · ')}</p>}
           <div className="dialog-actions"><button className="secondary" onClick={()=>toggleSave(activeQuestion.id)}><Icon name="bookmark" size={17} filled={saved.has(activeQuestion.id)}/>{saved.has(activeQuestion.id)?'저장됨':'북마크'}</button>
-            {session.selected!==null&&<button className="primary" onClick={nextQuestion}>{session.single?'완료':session.index+1===session.questions.length?'결과 보기':'다음 문제'}</button>}</div>
+            {(session.selected!==null || !session.single)&&<button className="primary" onClick={nextQuestion}>{session.single?'완료':session.selected===null?(session.index+1===session.questions.length?'결과 보기':'건너뛰기'):session.index+1===session.questions.length?'결과 보기':'다음 문제'}</button>}</div>
         </>:<>
           <h2>퀴즈를 마쳤습니다</h2><p className="result-score">{session.answers.filter(a=>a.correct).length} / {session.questions.length} 정답</p>
-          <div className="dialog-actions"><button className="secondary" onClick={()=>setSession(null)}>닫기</button>{wrongInSession.length>0&&<button className="primary" onClick={()=>start(shuffle(wrongInSession))}>틀린 문제 다시 풀기</button>}</div>
+          {unanswered.length>0&&<p className="muted">미풀이 {unanswered.length}문제</p>}
+          <div className="dialog-actions"><button className="secondary" onClick={()=>setSession(null)}>닫기</button>{unanswered.length>0&&<button className="primary" onClick={resumeUnanswered}>미풀이 문제 풀기</button>}{wrongInSession.length>0&&<button className="primary" onClick={()=>start(shuffle(wrongInSession))}>틀린 문제 다시 풀기</button>}</div>
         </>}
       </div>}
     </dialog>

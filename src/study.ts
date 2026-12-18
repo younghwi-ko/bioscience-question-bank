@@ -23,12 +23,13 @@ export function parseFullCheckpoint(raw: string | null, bank: Question[]): FullC
     const selected = value.selected
     if (selected !== null && (typeof selected !== 'string' ||
       !byId.get(value.ids[value.index])?.options.includes(selected))) return null
-    if (value.answers.length !== value.index + (selected === null ? 0 : 1)) return null
-    if (!value.answers.every((a: Attempt, i: number) => a &&
-      a.id === value.ids[i] && typeof a.correct === 'boolean' &&
+    if (new Set(value.answers.map((a: Attempt) => a?.id)).size !== value.answers.length) return null
+    if (!value.answers.every((a: Attempt) => a &&
+      byId.has(a.id) && typeof a.correct === 'boolean' &&
       typeof a.selected === 'string' && byId.get(a.id)?.options.includes(a.selected) &&
       a.correct === (a.selected === byId.get(a.id)?.answer) && Number.isFinite(a.at))) return null
-    if (selected !== null && value.answers[value.index]?.selected !== selected) return null
+    const currentAnswer = value.answers.find((a: Attempt) => a.id === value.ids[value.index])
+    if ((currentAnswer?.selected ?? null) !== selected) return null
     return value as FullCheckpoint
   } catch { return null }
 }
